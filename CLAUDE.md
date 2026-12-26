@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` — 개발 서버 (Turbopack)
 - `npm run build` — 프로덕션 빌드
 - `npm run lint` — ESLint 검사
-- `vercel --prod --yes` — Vercel 프로덕션 배포
+- 배포는 `main`에 push하면 자동으로 된다 (아래 「배포」 절)
 
 ## 구조
 
@@ -99,5 +99,6 @@ SMTP_PASS=            # 앱 비밀번호
 ## 배포
 
 - Vercel에 배포, 커스텀 도메인 `dyce.kr` 연결
-- GitHub 레포: toydoxj/DYCE (private)
-- `git push` 후 `vercel --prod --yes`로 수동 배포 (GitHub 자동 연동 미설정)
+- GitHub 레포: toydoxj/DYCE (public — 커밋 이력이 공개된다)
+- Vercel 프로젝트가 GitHub과 연결되어 있다. `main`에 push하면 프로덕션이 자동 배포된다
+  - push 뒤 `vercel --prod`를 또 실행하면 같은 커밋이 두 번 배포된다- 되돌리기: `vercel rollback <배포 id>` (직전 배포 id를 먼저 기록해 둔다)
