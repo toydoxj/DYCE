@@ -4,18 +4,19 @@
   isolation: isolate;
 }
 
-/* 이미지는 처음에 살짝 어둡다가 골조가 그려지는 동안 밝아진다 */
+/* 사진은 처음에 살짝 어둡다가 골조가 그려지는 동안 밝아진다 */
 .photo {
-  animation: photoIn 2.8s ease-out both;
+  animation: photoIn 2.6s ease-out both;
 }
 
 .frame {
-  animation: frameSettle 1.2s ease-out 3.2s both;
+  animation: frameSettle 1.2s ease-out 3s both;
 }
 
 .line {
   fill: none;
   stroke-linecap: square;
+  stroke-linejoin: miter;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
@@ -29,13 +30,13 @@
 
 .beam {
   stroke: #e2f5c8;
-  stroke-width: 1.1;
-  animation-duration: 0.6s;
+  stroke-width: 1.4;
+  animation-duration: 0.7s;
 }
 
-.brace {
+.outline {
   stroke: #84cc16;
-  stroke-width: 1.8;
+  stroke-width: 2.6;
 }
 
 @keyframes draw {
@@ -49,7 +50,7 @@
     filter: brightness(0.55) saturate(0.6);
   }
   to {
-    filter: brightness(0.92) saturate(0.95);
+    filter: brightness(0.9) saturate(0.95);
   }
 }
 
@@ -62,13 +63,16 @@
   }
 }
 
-/* 모바일: 선을 조금 가늘게 — 좁은 화면에서 격자가 뭉쳐 보이지 않도록 */
+/* 모바일: 사진 칸이 작아 선을 조금 가늘게 */
 @media (max-width: 640px) {
   .column {
     stroke-width: 1.6;
   }
   .beam {
-    stroke-width: 0.9;
+    stroke-width: 1;
+  }
+  .outline {
+    stroke-width: 1.8;
   }
 }
 
@@ -84,5 +88,8 @@
   }
   .frame {
     opacity: 0.85;
+  }
+  .photo {
+    filter: brightness(0.9) saturate(0.95);
   }
 }
