@@ -7,16 +7,19 @@ import { Project, FilterOptions } from "@/types";
 import { ProjectGallery } from "./ProjectGallery";
 import { ProjectTable } from "./ProjectTable";
 import { ViewToggle } from "./ViewToggle";
-import { ProjectFilter } from "./ProjectFilter";
+import { ProjectFilter, type VisibleFilters } from "./ProjectFilter";
+import { FeaturedProjects } from "./FeaturedProjects";
 
 const PAGE_SIZE = 24;
 
 interface ProjectListClientProps {
   projects: Project[];
   filterOptions: FilterOptions;
+  visibleFilters: VisibleFilters;
+  featuredProjects: Project[];
 }
 
-export function ProjectListClient({ projects, filterOptions }: ProjectListClientProps) {
+export function ProjectListClient({ projects, filterOptions, visibleFilters, featuredProjects }: ProjectListClientProps) {
   const [view, setView] = useState<"gallery" | "table">("gallery");
   const [currentPage, setCurrentPage] = useState(1);
   const [isPending, startTransition] = useTransition();
@@ -77,10 +80,16 @@ export function ProjectListClient({ projects, filterOptions }: ProjectListClient
     return pages;
   }, [totalPages, currentPage]);
 
+  // 대표 실적은 필터를 걸지 않은 첫 페이지에서만 보인다
+  const showFeatured = !usage && !structureType && !status && currentPage === 1;
+
   return (
     <div>
+      {showFeatured && <FeaturedProjects projects={featuredProjects} />}
+
       <ProjectFilter
         filterOptions={filterOptions}
+        visibleFilters={visibleFilters}
         usage={usage}
         structureType={structureType}
         status={status}

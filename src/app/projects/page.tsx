@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/layout";
 import { ProjectListClient } from "@/components/projects";
 import { getProjects, getFilterOptions } from "@/lib/notion";
+import { filterProjects } from "@/lib/notion-cache";
+import { resolveFeaturedProjects } from "@/data/featured-projects";
+import { Project } from "@/types";
 
 export const revalidate = 3600; // ISR: 1시간마다 재검증
+
+// 값이 채워진 실적이 이 비율보다 적은 필터는 숨긴다.
+// 마스터 DB 입력 상태(용도 35/355, 구조형식 25/355)에서는 고를 것이 거의 없어서다.
+const MIN_FILTER_COVERAGE = 0.3;
 
 export const metadata: Metadata = {
   title: "수행실적",
@@ -19,17 +26,39 @@ interface ProjectsPageProps {
   }>;
 }
 
+function coverage(projects: Project[], hasValue: (p: Project) => boolean): number {
+  if (projects.length === 0) return 0;
+  return projects.filter(hasValue).length / projects.length;
+}
+
 export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
   const params = await searchParams;
 
-  const [projects, filterOptions] = await Promise.all([
-    getProjects({
-      usage: params.usage,
-      structureType: params.structureType,
-      status: params.status,
-    }),
+  const [allProjects, filterOptions] = await Promise.all([
+    getProjects(),
     getFilterOptions(),
   ]);
+
+  const projects = filterProjects(allProjects, {
+    usage: params.usage,
+    structureType: params.structureType,
+    status: params.status,
+  });
+
+  // 이미 걸린 필터는 숨기지 않는다 (예전 링크로 들어와도 풀 수 있게)
+  const visibleFilters = {
+    usage:
+      !!params.usage ||
+      coverage(allProjects, (p) => p.usage.length > 0) >= MIN_FILTER_COVERAGE,
+    structureType:
+      !!params.structureType ||
+      coverage(allProjects, (p) => p.structureType.length > 0) >= MIN_FILTER_COVERAGE,
+    status:
+      !!params.status ||
+      coverage(allProjects, (p) => !!p.status) >= MIN_FILTER_COVERAGE,
+  };
+
+  const featuredProjects = resolveFeaturedProjects(allProjects);
 
   return (
     <>
@@ -40,7 +69,12 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
 
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ProjectListClient projects={projects} filterOptions={filterOptions} />
+          <ProjectListClient
+            projects={projects}
+            filterOptions={filterOptions}
+            visibleFilters={visibleFilters}
+            featuredProjects={featuredProjects}
+          />
         </div>
       </section>
     </>
