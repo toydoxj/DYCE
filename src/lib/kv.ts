@@ -10,6 +10,8 @@ export const CACHE_KEYS = {
   // 실적 카드 사진 유무 판정표 (해시: 프로젝트 id → {has, at}). TTL 없음 —
   // 확인이 한동안 멈춰도 판정이 사라져 사진 카드가 낮은 카드로 바뀌지 않게
   IMAGE_PRESENCE: "projects:image-presence:v1",
+  // 사진 유무 확인을 시도한 시각 (해시: 프로젝트 id → ISO 시각). 판정과 따로 둔다 — TTL 없음
+  IMAGE_ATTEMPTS: "projects:image-attempt:v1",
   // 사진 유무 확인 차례의 잠금 (동시에 한 차례만, 간격 제한 겸용)
   IMAGE_SWEEP_LOCK: "projects:image-sweep:lock",
 } as const;

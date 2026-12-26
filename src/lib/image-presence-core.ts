@@ -63,31 +63,55 @@ export function resolveImageState(
   return verdict.has ? "has" : "none";
 }
 
+// 프로젝트 id → 마지막으로 확인을 시도한 시각(ISO). 결과와 상관없이 시도마다 적는다
+export type AttemptMap = Record<string, string>;
+
+// 커버 프록시 대상인지 (dy-task 가 사진 종류를 모르는 실적)
+function isCoverRoute(p: { coverImage: string | null }): boolean {
+  return !!p.coverImage && p.coverImage.startsWith(COVER_ROUTE_PREFIX);
+}
+
 // 이번 확인 차례에 볼 프로젝트 id 를 고른다
-// 판정표에 없는 것부터, 그다음 오래전에 확인한 것부터 limit 개
+// 시도한 적 없는 것부터, 그다음 오래전에 시도한 것부터 limit 개.
+// 판정 시각이 아니라 시도 시각으로 고르므로, 오류가 이어지는 실적이 앞자리를 계속 차지하지 않는다
 export function pickSweepTargets(
   projects: { id: string; coverImage: string | null }[],
-  verdicts: ImageVerdictMap,
+  attempts: AttemptMap,
   limit: number,
 ): string[] {
-  const candidates = projects.filter(
-    (p) => !!p.coverImage && p.coverImage.startsWith(COVER_ROUTE_PREFIX),
-  );
-  const unchecked = candidates.filter((p) => !verdicts[p.id]).map((p) => p.id);
-  const checked = candidates
-    .filter((p) => !!verdicts[p.id])
-    .sort((a, b) => verdicts[a.id].at.localeCompare(verdicts[b.id].at))
+  const candidates = projects.filter(isCoverRoute);
+  const never = candidates.filter((p) => !attempts[p.id]).map((p) => p.id);
+  const tried = candidates
+    .filter((p) => !!attempts[p.id])
+    .sort((a, b) => attempts[a.id].localeCompare(attempts[b.id]))
     .map((p) => p.id);
-  return [...unchecked, ...checked].slice(0, Math.max(0, limit));
+  return [...never, ...tried].slice(0, Math.max(0, limit));
+}
+
+// 표지 주소로 들어온 id 가 실적 목록의 커버 프록시 대상일 때만 판정을 저장한다
+// (목록에 없는 페이지 id 로 판정표에 칸이 생기지 않게)
+export async function recordIfListed(options: {
+  id: string;
+  has: boolean;
+  projects: { id: string; coverImage: string | null }[];
+  save: (id: string, verdict: ImageVerdict) => Promise<void>;
+  now: () => string;
+}): Promise<boolean> {
+  const listed = options.projects.some((p) => p.id === options.id && isCoverRoute(p));
+  if (!listed) return false;
+  await options.save(options.id, { has: options.has, at: options.now() });
+  return true;
 }
 
 // 확인 차례 하나를 돈다. 확인 함수와 저장 함수를 밖에서 받는다 (시험에서 가짜를 넣는다)
-// - 확정 결과만 저장한다. 오류·끝까지 못 봄은 저장하지 않아 직전 판정이 남는다
+// - 시도 시각은 결과와 상관없이 적는다 (markAttempt)
+// - 판정은 확정 결과만 저장한다. 오류·끝까지 못 봄은 저장하지 않아 직전 판정이 남는다
 // - 시간 상한(deadlineMs, Date.now 기준)을 넘으면 남은 대상은 다음 차례로 미룬다
 export async function runSweep(options: {
   targets: string[];
   check: (id: string) => Promise<CheckOutcome>;
   save: (id: string, verdict: ImageVerdict) => Promise<void>;
+  markAttempt: (id: string, at: string) => Promise<void>;
   now: () => string;
   deadlineMs: number;
   clock?: () => number;
@@ -105,6 +129,7 @@ export async function runSweep(options: {
       outcome = "error";
     }
     checked += 1;
+    await options.markAttempt(id, options.now());
     const verdict = verdictFromOutcome(outcome, options.now());
     if (verdict) {
       await options.save(id, verdict);

@@ -5,11 +5,12 @@ import {
   isNotionImageConfigured,
 } from "@/lib/notion-image";
 import { lookupCoverImage } from "@/lib/notion-cover-lookup";
-import { saveImageVerdict } from "@/lib/image-presence";
+import { recordCoverVerdict } from "@/lib/image-presence";
 
 // 확정 결과를 응답 뒤에 사진 판정표에 적는다 (응답을 늦추지 않음)
+// 실적 목록의 커버 프록시 대상이 아닌 id 는 적지 않는다
 function recordVerdict(pageId: string, has: boolean): void {
-  after(() => saveImageVerdict(pageId, { has, at: new Date().toISOString() }));
+  after(() => recordCoverVerdict(pageId, has));
 }
 
 // 이미지 프록시: 커버 → 본문 첫 이미지 순으로 탐색 후 바이너리 스트리밍
