@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectById, getProjectImageBlockIds, getRelatedProjects } from "@/lib/notion";
-import { getFeaturedEntry } from "@/data/featured-projects";
+import { getFeaturedEntry, withPreviewPhoto } from "@/data/featured-projects";
 import { formatFloors, formatScale } from "@/lib/project-format";
 import { ProjectImage } from "@/components/projects/ProjectImage";
 import {
@@ -44,7 +44,7 @@ export default async function ProjectDetailPage({
 }: ProjectDetailPageProps) {
   const { id } = await params;
 
-  const [project, imageBlockIds] = await Promise.all([
+  const [rawProject, imageBlockIds] = await Promise.all([
     getProjectById(id),
     getProjectImageBlockIds(id),
   ]);
@@ -54,7 +54,9 @@ export default async function ProjectDetailPage({
     (blockId) => `/api/notion-image/block/${blockId}`,
   );
 
-  if (!project) notFound();
+  if (!rawProject) notFound();
+  // 미리보기 전용 사진(PREVIEW_LOCAL_PHOTOS=1)일 때만 대표 실적 사진을 바꾼다
+  const project = withPreviewPhoto(rawProject);
 
   const relatedProjects = await getRelatedProjects(id, project.usage);
 
@@ -120,6 +122,14 @@ export default async function ProjectDetailPage({
         { label: "결과", labelEn: "Result", value: featured.result?.trim() },
       ].filter((s): s is { label: string; labelEn: string; value: string } => !!s.value)
     : [];
+
+  // 요약에 이미 나온 규모·구조형식은 기술 데이터에서 다시 보이지 않는다
+  const summaryHasScale = featuredFacts.some((f) => f.label === "규모");
+  const summaryHasStructure = featuredFacts.some((f) => f.label === "구조형식");
+  const techSpecs = summaryHasScale
+    ? specs.filter((s) => s.label !== "규모" && s.label !== "연면적")
+    : specs;
+  const showStructureBlock = project.structureType.length > 0 && !summaryHasStructure;
 
   return (
     <>
@@ -249,7 +259,7 @@ export default async function ProjectDetailPage({
       )}
 
       {/* Technical Data */}
-      {specs.length > 0 && (
+      {(techSpecs.length > 0 || showStructureBlock) && (
         <section className="bg-surface py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 mb-10">
@@ -267,7 +277,7 @@ export default async function ProjectDetailPage({
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {specs.map((spec) => (
+              {techSpecs.map((spec) => (
                 <div
                   key={spec.label}
                   className="flex items-start gap-4 rounded-2xl bg-white p-6"
@@ -288,7 +298,7 @@ export default async function ProjectDetailPage({
             </div>
 
             {/* 구조형식 */}
-            {project.structureType.length > 0 && (
+            {showStructureBlock && (
               <div className="mt-8 rounded-2xl bg-white p-6">
                 <p className="text-xs font-medium text-slate mb-3">구조형식</p>
                 <div className="flex flex-wrap gap-2">

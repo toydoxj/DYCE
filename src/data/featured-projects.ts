@@ -37,10 +37,22 @@ export function getFeaturedEntry(id: string): FeaturedProjectEntry | null {
   return ENTRY_BY_ID.get(id) ?? null;
 }
 
+// 미리보기 전용 사진 — 서버 환경변수 PREVIEW_LOCAL_PHOTOS=1 일 때만 대표 실적 사진을
+// public/preview-photos/<id>.jpg 로 바꾼다. 이 폴더는 저장소에 넣지 않는다(사진 출처·공개 허락 미확인).
+// 운영(변수 없음)에서는 아무것도 바꾸지 않는다.
+export function isPreviewLocalPhotos(): boolean {
+  return process.env.PREVIEW_LOCAL_PHOTOS === "1";
+}
+
+export function withPreviewPhoto(project: Project): Project {
+  if (!isPreviewLocalPhotos() || !ENTRY_BY_ID.has(project.id)) return project;
+  return { ...project, coverImage: `/preview-photos/${project.id}.jpg` };
+}
+
 // 전체 실적에서 대표 실적을 목록 순서대로 찾는다. 원본에서 빠진 id 는 건너뛴다
 export function resolveFeaturedProjects(projects: Project[]): Project[] {
   const byId = new Map(projects.map((p) => [p.id, p]));
-  return FEATURED_PROJECTS.map((e) => byId.get(e.id)).filter(
-    (p): p is Project => p !== undefined,
-  );
+  return FEATURED_PROJECTS.map((e) => byId.get(e.id))
+    .filter((p): p is Project => p !== undefined)
+    .map(withPreviewPhoto);
 }

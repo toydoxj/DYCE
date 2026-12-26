@@ -7,12 +7,15 @@ import { Building2 } from "lucide-react";
 import { Project } from "@/types";
 import { formatScale } from "@/lib/project-format";
 
+// 모바일(sm 미만)에서 먼저 보일 장 수 — 나머지는 「더 보기」로 펼친다
+const MOBILE_INITIAL_COUNT = 4;
+
 interface FeaturedProjectsProps {
   projects: Project[];
 }
 
 // 대표 실적 카드 — 큰 사진 위주. 사진을 못 받으면 자리 표시로 바꾼다
-function FeaturedCard({ project, large }: { project: Project; large: boolean }) {
+function FeaturedCard({ project, large, mobileHidden }: { project: Project; large: boolean; mobileHidden: boolean }) {
   const [imgError, setImgError] = useState(false);
   const hasImage = !!project.coverImage && !imgError;
   const scale = formatScale(project);
@@ -23,7 +26,7 @@ function FeaturedCard({ project, large }: { project: Project; large: boolean }) 
       href={`/projects/${project.id}`}
       className={`group relative block overflow-hidden rounded-2xl bg-navy ${
         large ? "sm:col-span-2 lg:row-span-2" : ""
-      }`}
+      } ${mobileHidden ? "max-sm:hidden" : ""}`}
     >
       <div className={`relative w-full ${large ? "aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[28rem]" : "aspect-[4/3]"}`}>
         {hasImage ? (
@@ -69,7 +72,9 @@ function FeaturedCard({ project, large }: { project: Project; large: boolean }) 
 }
 
 export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
+  const [expanded, setExpanded] = useState(false);
   if (projects.length === 0) return null;
+  const hiddenCount = expanded ? 0 : Math.max(0, projects.length - MOBILE_INITIAL_COUNT);
 
   return (
     <section aria-labelledby="featured-projects-title" className="mb-16">
@@ -92,9 +97,24 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
-          <FeaturedCard key={project.id} project={project} large={i === 0} />
+          <FeaturedCard
+            key={project.id}
+            project={project}
+            large={i === 0}
+            mobileHidden={!expanded && i >= MOBILE_INITIAL_COUNT}
+          />
         ))}
       </div>
+
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-4 w-full rounded-full bg-surface-low py-3 text-sm font-semibold text-navy transition-colors hover:bg-surface-high sm:hidden"
+        >
+          대표 실적 더 보기 ({hiddenCount}건)
+        </button>
+      )}
     </section>
   );
 }
