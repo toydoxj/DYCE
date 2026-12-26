@@ -101,4 +101,5 @@ SMTP_PASS=            # 앱 비밀번호
 - Vercel에 배포, 커스텀 도메인 `dyce.kr` 연결
 - GitHub 레포: toydoxj/DYCE (public — 커밋 이력이 공개된다)
 - Vercel 프로젝트가 GitHub과 연결되어 있다. `main`에 push하면 프로덕션이 자동 배포된다
-  - push 뒤 `vercel --prod`를 또 실행하면 같은 커밋이 두 번 배포된다- 되돌리기: `vercel rollback <배포 id>` (직전 배포 id를 먼저 기록해 둔다)
+  - push 뒤 `vercel --prod`를 또 실행하면 같은 커밋이 두 번 배포된다
+- 되돌리기: `vercel rollback <배포 id>` (직전 배포 id를 먼저 기록해 둔다)
