@@ -21,17 +21,21 @@ export type ImageRoute = "cover" | "block";
 
 // 이미지를 내주지 못한 까닭
 // - no-image: Notion 페이지·블록에 사진이 없음 (404, 짧게 캐싱)
+// - not-fully-checked: 커버가 없고 본문 앞 100블록에도 사진이 없으나 블록이 더 있어
+//   끝까지 확인하지 못함 (404, 짧게 캐싱 — "사진 없음"과 로그·헤더로 구분)
 // - not-configured: NOTION_API_KEY 미설정 (503)
 // - lookup-error: Notion API 조회 실패 — 권한·없는 id·rate limit 등 (502)
 // - upstream-error: Notion 파일 URL 내려받기 실패 (502)
 export type ImageMissReason =
   | "no-image"
+  | "not-fully-checked"
   | "not-configured"
   | "lookup-error"
   | "upstream-error";
 
 const STATUS_BY_REASON: Record<ImageMissReason, number> = {
   "no-image": 404,
+  "not-fully-checked": 404,
   "not-configured": 503,
   "lookup-error": 502,
   "upstream-error": 502,
@@ -59,7 +63,7 @@ export function logImageMiss(
   detail?: unknown,
 ): void {
   const base = `[notion-image/${route}] miss=${reason} id=${id}`;
-  if (reason === "no-image") {
+  if (reason === "no-image" || reason === "not-fully-checked") {
     console.info(base);
     return;
   }
@@ -77,7 +81,9 @@ export function imageMissResponse(reason: ImageMissReason): Response {
     status: STATUS_BY_REASON[reason],
     headers: {
       "Cache-Control":
-        reason === "no-image" ? MISS_CACHE_CONTROL : ERROR_CACHE_CONTROL,
+        reason === "no-image" || reason === "not-fully-checked"
+          ? MISS_CACHE_CONTROL
+          : ERROR_CACHE_CONTROL,
       [MISS_HEADER]: reason,
     },
   });

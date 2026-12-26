@@ -13,7 +13,10 @@ const notion = new Client({ auth: process.env.NOTION_API_KEY });
 const BLOCK_SCAN_SIZE = 100;
 
 // 페이지 본문에서 첫 번째 이미지 URL 추출 (커버 없을 때 폴백)
-async function getFirstBlockImage(pageId: string): Promise<string | null> {
+// 앞 100블록에 사진이 없고 블록이 더 남았으면 truncated=true — "사진 없음"으로 단정하지 않는다
+async function getFirstBlockImage(
+  pageId: string,
+): Promise<{ url: string | null; truncated: boolean }> {
   const response = await notion.blocks.children.list({
     block_id: pageId,
     page_size: BLOCK_SCAN_SIZE,
@@ -22,16 +25,16 @@ async function getFirstBlockImage(pageId: string): Promise<string | null> {
   for (const block of response.results) {
     if ("type" in block && block.type === "image") {
       const image = block.image;
-      if (image.type === "file") return image.file.url;
-      if (image.type === "external") return image.external.url;
+      if (image.type === "file") return { url: image.file.url, truncated: false };
+      if (image.type === "external") return { url: image.external.url, truncated: false };
     }
   }
-  return null;
+  return { url: null, truncated: response.has_more };
 }
 
 // 이미지 프록시: 커버 → 본문 첫 이미지 순으로 탐색 후 바이너리 스트리밍
 // /api/notion-image/cover/[pageId]
-// 응답: 200 이미지 / 404 사진 없음 / 502 조회 오류 / 503 키 미설정 (X-Image-Miss 헤더에 까닭)
+// 응답: 200 이미지 / 404 사진 없음·끝까지 확인하지 못함 / 502 조회 오류 / 503 키 미설정 (X-Image-Miss 헤더에 까닭)
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ pageId: string }> },
@@ -43,6 +46,7 @@ export async function GET(
   }
 
   let url: string | null = null;
+  let truncated = false;
   try {
     const page = (await notion.pages.retrieve({ page_id: pageId })) as PageObjectResponse;
 
@@ -52,14 +56,14 @@ export async function GET(
 
     // 2순위: 본문 첫 이미지 블록
     if (!url) {
-      url = await getFirstBlockImage(pageId);
+      ({ url, truncated } = await getFirstBlockImage(pageId));
     }
   } catch (error) {
     return imageMiss("cover", pageId, "lookup-error", error);
   }
 
   if (!url) {
-    return imageMiss("cover", pageId, "no-image");
+    return imageMiss("cover", pageId, truncated ? "not-fully-checked" : "no-image");
   }
 
   return streamNotionImage("cover", pageId, url);
