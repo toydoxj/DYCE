@@ -57,7 +57,7 @@ function CardBody({ project }: ProjectCardProps) {
 // 사진 없는 실적의 낮은 카드 — 그림 칸 없음
 function CompactProjectCard({ project }: ProjectCardProps) {
   return (
-    <Link href={`/projects/${project.id}`} className={`${CARD_BASE} min-h-32`}>
+    <Link href={`/projects/${project.id}`} className={`${CARD_BASE} sm:min-h-32`}>
       <CardBody project={project} />
     </Link>
   );
