@@ -8,7 +8,7 @@
 // 카드가 쓰는 사진 상태
 // - has: 사진 카드 (그림 칸 있음)
 // - none: 낮은 카드 (그림 칸 없음)
-// - unknown: 판정표를 읽지 못함 — 카드는 사진을 시도하고, 실패하면 낮은 카드로 바뀐다
+// - unknown: 상태를 달지 않은 카드 (목록 페이지 밖) — 사진을 시도하고, 실패하면 낮은 카드로 바뀐다
 export type ImageState = "has" | "none" | "unknown";
 
 // 판정표 한 칸 — 마지막으로 확정한 결과와 그 시각(ISO)
@@ -49,14 +49,15 @@ export function isImageVerdict(value: unknown): value is ImageVerdict {
 // - coverImage 가 없으면(dy-task 가 "none"으로 확정) 낮은 카드
 // - 본문 이미지 블록 경로(dy-task 가 "block"으로 확정)는 사진 카드
 // - 커버 프록시 경로(dy-task 가 모름)는 판정표를 따른다. 아직 확인하지 않았으면 낮은 카드
-// - 판정표를 읽지 못했으면(verdicts === null) unknown — 예전처럼 사진을 시도한다
+// - 판정표를 읽지 못했으면(verdicts === null, KV 오류·미설정)도 낮은 카드 — 사진을 시도하면
+//   대부분 404 로 줄어드는 움직임과 카드마다 Notion 조회가 생기기 때문이다
 export function resolveImageState(
   project: { id: string; coverImage: string | null },
   verdicts: ImageVerdictMap | null,
 ): ImageState {
   if (!project.coverImage) return "none";
   if (!project.coverImage.startsWith(COVER_ROUTE_PREFIX)) return "has";
-  if (verdicts === null) return "unknown";
+  if (verdicts === null) return "none";
   const verdict = verdicts[project.id];
   if (!verdict) return "none";
   return verdict.has ? "has" : "none";

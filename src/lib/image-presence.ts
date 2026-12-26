@@ -29,7 +29,7 @@ const SWEEP_BUDGET_MS = 20_000;
 const SWEEP_INTERVAL_S = 10 * 60;
 
 // 판정표를 읽는다
-// - KV 미설정·조회 실패면 null (카드는 예전처럼 사진을 시도한다)
+// - KV 미설정·조회 실패면 null (커버 경로 카드는 낮은 카드로 그린다)
 // - 모양이 틀린 칸은 버린다
 export async function readImageVerdicts(): Promise<ImageVerdictMap | null> {
   let raw: Record<string, unknown> | null;
