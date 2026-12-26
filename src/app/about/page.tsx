@@ -58,7 +58,7 @@ export default function AboutPage() {
                 Engineering the Future of Structural Stability
               </p>
               <p className="mt-8 max-w-lg text-base leading-relaxed text-white/50">
-                1981년 설립 이래 40여 년간 대한민국 건축물의 구조적 안전성 확보에 기여해온
+                1981년 시작, 1993년 법인 설립 이후 40여 년간 대한민국 건축물의 구조적 안전성 확보에 기여해온
                 (주)동양구조는 최적의 구조시스템을 제안하는 것을 목표로 합니다.
               </p>
             </div>

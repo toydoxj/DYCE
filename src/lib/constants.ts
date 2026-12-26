@@ -7,5 +7,5 @@ export const COMPANY = {
   fax: "02-549-4567",
   email: "dyce@dyce.kr",
   address: "서울시 송파구 법원로11길 11, A동 707호 (문정동, 현대지식산업센터)",
-  copyrightName: "Dongyang Consulting Engineers, Co., Ltd.",
+  copyrightName: "Dongyang Consulting Engineers Co., Ltd.",
 } as const;

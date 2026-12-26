@@ -23,12 +23,12 @@ export function Footer() {
                   (주)동양구조
                 </span>
                 <span className="text-[10px] font-medium tracking-wide text-white/30">
-                  Dongyang Consulting Engineers. Co., Ltd.
+                  Dongyang Consulting Engineers Co., Ltd.
                 </span>
               </div>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/50">
-              1981년 설립된 구조설계 및 안전진단 전문업체.
+              1981년 시작, 1993년 법인 설립. 구조설계 및 안전진단 전문업체.
               40여 년의 경험과 기술력으로 건축물의 안전을 설계합니다.
             </p>
           </div>
