@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
+import { readImageVerdicts, sweepImagePresence } from "@/lib/image-presence";
+import { resolveImageState } from "@/lib/image-presence-core";
 import { PageHero } from "@/components/layout";
 import { ProjectListClient } from "@/components/projects";
 import { getProjects, getFilterOptions } from "@/lib/notion";
@@ -34,16 +37,21 @@ function coverage(projects: Project[], hasValue: (p: Project) => boolean): numbe
 export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
   const params = await searchParams;
 
-  const [allProjects, filterOptions] = await Promise.all([
+  const [allProjects, filterOptions, imageVerdicts] = await Promise.all([
     getProjects(),
     getFilterOptions(),
+    readImageVerdicts(),
   ]);
 
+  // 응답을 보낸 뒤 사진 유무 확인 차례를 한 번 시도한다 (잠금으로 10분에 한 차례만)
+  after(() => sweepImagePresence(allProjects).then(() => undefined));
+
+  // 목록 카드만 사진 상태를 단다. 대표 실적은 allProjects 를 그대로 쓴다
   const projects = filterProjects(allProjects, {
     usage: params.usage,
     structureType: params.structureType,
     status: params.status,
-  });
+  }).map((p) => ({ ...p, imageState: resolveImageState(p, imageVerdicts) }));
 
   // 이미 걸린 필터는 숨기지 않는다 (예전 링크로 들어와도 풀 수 있게)
   const visibleFilters = {
