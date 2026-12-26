@@ -166,7 +166,8 @@ export default async function ProjectDetailPage({
             </span>
           </nav>
 
-          {/* 태그 */}
+          {/* 태그 — 용도·진행단계가 모두 비면 빈 줄을 남기지 않는다 */}
+          {(project.usage.length > 0 || project.status) && (
           <div className="flex flex-wrap gap-2 mb-5">
             {project.usage.map((u) => (
               <span
@@ -182,6 +183,7 @@ export default async function ProjectDetailPage({
               </span>
             )}
           </div>
+          )}
 
           <h1 className="font-heading text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
             {project.projectName}
