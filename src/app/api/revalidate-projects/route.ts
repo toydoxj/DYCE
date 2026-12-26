@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isKvConfigured } from "@/lib/kv";
-import { syncProjects } from "@/lib/notion-cache";
+import { getAllProjectsCached, syncProjects } from "@/lib/notion-cache";
+import { sweepImagePresence } from "@/lib/image-presence";
 
 export async function GET(req: NextRequest) {
   // CRON_SECRET 인증 (Vercel Cron은 Authorization 헤더로 전달)
@@ -16,9 +17,13 @@ export async function GET(req: NextRequest) {
   try {
     const result = await syncProjects();
 
+    // 실적 카드 사진 유무 확인 차례 (잠금을 못 잡으면 null — 최근에 이미 돌았음)
+    const imageSweep = await sweepImagePresence(await getAllProjectsCached());
+
     return NextResponse.json({
       ok: true,
       ...result,
+      imageSweep,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

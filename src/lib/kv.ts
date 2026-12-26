@@ -7,6 +7,13 @@ export const CACHE_KEYS = {
   ALL_PROJECTS: "projects:all:v2",
   FILTER_OPTIONS: "projects:filter-options",
   LAST_SYNC: "projects:last-sync",
+  // 실적 카드 사진 유무 판정표 (해시: 프로젝트 id → {has, at}). TTL 없음 —
+  // 확인이 한동안 멈춰도 판정이 사라져 사진 카드가 낮은 카드로 바뀌지 않게
+  IMAGE_PRESENCE: "projects:image-presence:v1",
+  // 사진 유무 확인을 시도한 시각 (해시: 프로젝트 id → ISO 시각). 판정과 따로 둔다 — TTL 없음
+  IMAGE_ATTEMPTS: "projects:image-attempt:v1",
+  // 사진 유무 확인 차례의 잠금 (동시에 한 차례만, 간격 제한 겸용)
+  IMAGE_SWEEP_LOCK: "projects:image-sweep:lock",
 } as const;
 
 // TTL (초)
@@ -61,5 +68,38 @@ export async function kvSet<T>(key: string, value: T, ttlSeconds?: number): Prom
     }
   } catch (error) {
     console.error(`KV SET 실패 [${key}]:`, error);
+  }
+}
+
+// 해시 전체 조회. 미설정이면 null, 조회 실패는 예외로 던진다
+// (kvGet 처럼 실패를 null 로 바꾸면 "비어 있음"과 "못 읽음"을 가를 수 없다)
+export async function kvHashGetAll(key: string): Promise<Record<string, unknown> | null> {
+  const client = getRedis();
+  if (!client) return null;
+  const value = await client.hgetall<Record<string, unknown>>(key);
+  return value ?? {};
+}
+
+// 해시 한 칸 저장 (다른 칸은 건드리지 않음). 미설정이면 무시, 실패는 로그만 남긴다
+export async function kvHashSet<T>(key: string, field: string, value: T): Promise<void> {
+  const client = getRedis();
+  if (!client) return;
+  try {
+    await client.hset(key, { [field]: value });
+  } catch (error) {
+    console.error(`KV HSET 실패 [${key}]:`, error);
+  }
+}
+
+// 키가 없을 때만 저장하고 만료를 건다. 잡았으면 true. 미설정·실패면 false
+export async function kvSetIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+  const client = getRedis();
+  if (!client) return false;
+  try {
+    const result = await client.set(key, value, { nx: true, ex: ttlSeconds });
+    return result === "OK";
+  } catch (error) {
+    console.error(`KV SET NX 실패 [${key}]:`, error);
+    return false;
   }
 }

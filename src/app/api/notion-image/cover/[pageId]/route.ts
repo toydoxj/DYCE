@@ -1,40 +1,22 @@
-import { NextRequest } from "next/server";
-import { Client } from "@notionhq/client";
-import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
+import { NextRequest, after } from "next/server";
 import {
   streamNotionImage,
   imageMiss,
   isNotionImageConfigured,
 } from "@/lib/notion-image";
+import { lookupCoverImage } from "@/lib/notion-cover-lookup";
+import { recordCoverVerdict } from "@/lib/image-presence";
 
-const notion = new Client({ auth: process.env.NOTION_API_KEY });
-
-// 본문에서 찾아볼 최상위 블록 수 — Notion API 한 번에 받을 수 있는 최대치
-const BLOCK_SCAN_SIZE = 100;
-
-// 페이지 본문에서 첫 번째 이미지 URL 추출 (커버 없을 때 폴백)
-// 앞 100블록에 사진이 없고 블록이 더 남았으면 truncated=true — "사진 없음"으로 단정하지 않는다
-async function getFirstBlockImage(
-  pageId: string,
-): Promise<{ url: string | null; truncated: boolean }> {
-  const response = await notion.blocks.children.list({
-    block_id: pageId,
-    page_size: BLOCK_SCAN_SIZE,
-  });
-
-  for (const block of response.results) {
-    if ("type" in block && block.type === "image") {
-      const image = block.image;
-      if (image.type === "file") return { url: image.file.url, truncated: false };
-      if (image.type === "external") return { url: image.external.url, truncated: false };
-    }
-  }
-  return { url: null, truncated: response.has_more };
+// 확정 결과를 응답 뒤에 사진 판정표에 적는다 (응답을 늦추지 않음)
+// 실적 목록의 커버 프록시 대상이 아닌 id 는 적지 않는다
+function recordVerdict(pageId: string, has: boolean): void {
+  after(() => recordCoverVerdict(pageId, has));
 }
 
 // 이미지 프록시: 커버 → 본문 첫 이미지 순으로 탐색 후 바이너리 스트리밍
 // /api/notion-image/cover/[pageId]
 // 응답: 200 이미지 / 404 사진 없음·끝까지 확인하지 못함 / 502 조회 오류 / 503 키 미설정 (X-Image-Miss 헤더에 까닭)
+// 사진을 찾았거나 "사진 없음"이 확정되면 판정표에도 적는다. 오류·끝까지 못 봄은 적지 않는다
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ pageId: string }> },
@@ -48,23 +30,16 @@ export async function GET(
   let url: string | null = null;
   let truncated = false;
   try {
-    const page = (await notion.pages.retrieve({ page_id: pageId })) as PageObjectResponse;
-
-    // 1순위: 커버 이미지
-    if (page.cover?.type === "file") url = page.cover.file.url;
-    else if (page.cover?.type === "external") url = page.cover.external.url;
-
-    // 2순위: 본문 첫 이미지 블록
-    if (!url) {
-      ({ url, truncated } = await getFirstBlockImage(pageId));
-    }
+    ({ url, truncated } = await lookupCoverImage(pageId));
   } catch (error) {
     return imageMiss("cover", pageId, "lookup-error", error);
   }
 
   if (!url) {
+    if (!truncated) recordVerdict(pageId, false);
     return imageMiss("cover", pageId, truncated ? "not-fully-checked" : "no-image");
   }
 
+  recordVerdict(pageId, true);
   return streamNotionImage("cover", pageId, url);
 }

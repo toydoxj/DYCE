@@ -16,6 +16,8 @@ export interface Project {
   status: string;
   contractDate: string | null;
   coverImage: string | null;
+  // 목록 카드의 사진 상태 — 수행실적 목록 페이지만 채운다 (없으면 unknown 으로 본다)
+  imageState?: "has" | "none" | "unknown";
 }
 
 // 사업 분야
