@@ -10,7 +10,8 @@ import { MobileNav } from "./MobileNav";
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  // 첫 화면 시안(/preview/hero-frame)도 운영 첫 화면과 같은 투명 머리글로 보여 준다
+  const isHome = pathname === "/" || pathname === "/preview/hero-frame";
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);

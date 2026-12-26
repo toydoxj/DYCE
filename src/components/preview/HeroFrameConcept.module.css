@@ -1,0 +1,88 @@
+/* ③ 첫 화면 시안 — 골조 선이 그려진 뒤 옅게 남는다. 로딩 화면 없이 글자는 처음부터 보인다 */
+
+.root {
+  isolation: isolate;
+}
+
+/* 이미지는 처음에 살짝 어둡다가 골조가 그려지는 동안 밝아진다 */
+.photo {
+  animation: photoIn 2.8s ease-out both;
+}
+
+.frame {
+  animation: frameSettle 1.2s ease-out 3.2s both;
+}
+
+.line {
+  fill: none;
+  stroke-linecap: square;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  vector-effect: non-scaling-stroke;
+}
+
+.column {
+  stroke: #84cc16;
+  stroke-width: 2.2;
+}
+
+.beam {
+  stroke: #e2f5c8;
+  stroke-width: 1.1;
+  animation-duration: 0.6s;
+}
+
+.brace {
+  stroke: #84cc16;
+  stroke-width: 1.8;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes photoIn {
+  from {
+    filter: brightness(0.55) saturate(0.6);
+  }
+  to {
+    filter: brightness(0.92) saturate(0.95);
+  }
+}
+
+@keyframes frameSettle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* 모바일: 선을 조금 가늘게 — 좁은 화면에서 격자가 뭉쳐 보이지 않도록 */
+@media (max-width: 640px) {
+  .column {
+    stroke-width: 1.6;
+  }
+  .beam {
+    stroke-width: 0.9;
+  }
+}
+
+/* 움직임 줄이기: 애니메이션 없이 최종 모습만 보인다 */
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .frame,
+  .line {
+    animation: none;
+  }
+  .line {
+    stroke-dashoffset: 0;
+  }
+  .frame {
+    opacity: 0.85;
+  }
+}
