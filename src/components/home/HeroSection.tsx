@@ -30,11 +30,11 @@ export function HeroSection() {
             <br />
             Inspection.
           </h1>
-          <p className="mt-4 text-base font-medium tracking-wide text-white/40">
+          <p className="mt-4 text-base font-medium tracking-wide text-white/80">
             역사와 함께한 구조기술, 첨단을 달고 완성하는 건축구조엔지니어링
           </p>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/60">
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/90">
             40여 년의 경험과 기술력으로 건축물의 안전을 설계합니다.
             최적화된 구조 솔루션을 제공하는 (주)동양구조입니다.
           </p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, Manrope, Noto_Sans_KR } from "next/font/google";
 import { Header } from "@/components/layout";
 import { Footer } from "@/components/layout";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,6 +15,15 @@ const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+// 한글 글꼴 — Inter·Manrope 에 한글 글리프가 없어 OS 기본 글꼴로 떨어지던 것을 고정한다.
+// 한글 조각은 unicode-range 로 필요한 것만 받으므로 미리 받기(preload)는 끈다.
+const notoSansKr = Noto_Sans_KR({
+  variable: "--font-noto-kr",
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -38,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${inter.variable} ${manrope.variable} h-full antialiased`}>
+    <html lang="ko" className={`${inter.variable} ${manrope.variable} ${notoSansKr.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <TooltipProvider>
           <Header />
