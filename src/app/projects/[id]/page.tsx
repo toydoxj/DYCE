@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectById, getProjectImageBlockIds, getRelatedProjects } from "@/lib/notion";
 import { getFeaturedEntry } from "@/data/featured-projects";
 import { formatFloors, formatScale } from "@/lib/project-format";
+import { ProjectImage } from "@/components/projects/ProjectImage";
 import {
   Briefcase,
   Building,
@@ -127,11 +127,11 @@ export default async function ProjectDetailPage({
       <section className="relative min-h-[60vh] bg-navy flex items-end">
         {project.coverImage && (
           <>
-            <Image
+            <ProjectImage
               src={project.coverImage}
               alt={project.projectName}
-              fill
               className="object-cover"
+              sizes="100vw"
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/60 to-navy/30" />
@@ -356,12 +356,16 @@ export default async function ProjectDetailPage({
                   key={i}
                   className="group relative overflow-hidden rounded-2xl bg-surface aspect-[4/3]"
                 >
-                  <Image
+                  <ProjectImage
                     src={src}
                     alt={`${project.projectName} 이미지 ${i + 1}`}
-                    fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    fallback={
+                      <div className="flex h-full items-center justify-center">
+                        <Building className="h-8 w-8 text-slate/30" />
+                      </div>
+                    }
                   />
                 </div>
               ))}
@@ -403,12 +407,16 @@ export default async function ProjectDetailPage({
                   <div className="group overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
                     {rp.coverImage ? (
                       <div className="relative h-40 w-full overflow-hidden bg-surface">
-                        <Image
+                        <ProjectImage
                           src={rp.coverImage}
                           alt={rp.projectName}
-                          fill
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
                           sizes="(max-width: 640px) 100vw, 25vw"
+                          fallback={
+                            <div className="flex h-full items-center justify-center">
+                              <Building className="h-8 w-8 text-slate/30" />
+                            </div>
+                          }
                         />
                       </div>
                     ) : (
