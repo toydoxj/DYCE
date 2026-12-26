@@ -52,7 +52,7 @@ export function Header() {
                   isTransparent ? "text-white/40" : "text-slate/50"
                 }`}
               >
-                Dongyang Consulting Engineers. Co., Ltd.
+                Dongyang Consulting Engineers Co., Ltd.
               </span>
             </div>
           </Link>

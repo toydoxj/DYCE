@@ -2,7 +2,7 @@ import { TimelineEvent } from "@/types";
 
 export const companyInfo = {
   name: "(주)동양구조",
-  nameEn: "Dongyang Consulting Engineers, Co., Ltd.",
+  nameEn: "Dongyang Consulting Engineers Co., Ltd.",
   ceo: "김효진",
   businessNumber: "211-81-98082",
   safetyDiagnosisNumber: "안전진단전문기관 제15호",
@@ -10,7 +10,7 @@ export const companyInfo = {
   phone: "02-549-4566",
   fax: "02-549-4567",
   email: "dyce@dyce.kr",
-  founded: "1981년",
+  founded: "1981년 시작, 1993년 법인 설립",
 };
 
 export const timeline: TimelineEvent[] = [

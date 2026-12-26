@@ -58,7 +58,7 @@ export default function AboutPage() {
                 Engineering the Future of Structural Stability
               </p>
               <p className="mt-8 max-w-lg text-base leading-relaxed text-white/50">
-                1981년 설립 이래 40여 년간 대한민국 건축물의 구조적 안전성 확보에 기여해온
+                1981년 시작, 1993년 법인 설립. 40여 년간 대한민국 건축물의 구조적 안전성 확보에 기여해온
                 (주)동양구조는 최적의 구조시스템을 제안하는 것을 목표로 합니다.
               </p>
             </div>
@@ -96,7 +96,7 @@ export default function AboutPage() {
             <div className="space-y-5 text-base leading-relaxed text-slate">
               <p>안녕하십니까, (주)동양구조 대표이사 김효진입니다.</p>
               <p>
-                (주)동양구조는 1993년 창립 이래 30여 년간 건축구조설계
+                (주)동양구조는 1981년 시작해 1993년 법인을 설립한 이래 건축구조설계
                 전문기업으로서 안전하고 합리적인 구조설계를 통해 대한민국
                 건축물의 구조적 안전성 확보에 기여해 왔습니다. 그동안 축적된
                 기술력과 경험을 바탕으로 신축 건축물 구조설계는 물론, 리모델링

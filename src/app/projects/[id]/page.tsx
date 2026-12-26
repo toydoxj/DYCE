@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectById, getProjectImageBlockIds, getRelatedProjects } from "@/lib/notion";
+import { getFeaturedEntry } from "@/data/featured-projects";
+import { formatFloors, formatScale } from "@/lib/project-format";
+import { ProjectImage } from "@/components/projects/ProjectImage";
 import {
   Briefcase,
   Building,
@@ -28,9 +30,12 @@ export async function generateMetadata({
   const project = await getProjectById(id);
   if (!project) return { title: "프로젝트를 찾을 수 없습니다" };
 
+  const usage = project.usage.join(", ");
   return {
     title: project.projectName,
-    description: `${project.projectName} - ${project.usage.join(", ")} | (주)동양구조 수행실적`,
+    description: usage
+      ? `${project.projectName} - ${usage} | (주)동양구조 수행실적`
+      : `${project.projectName} | (주)동양구조 수행실적`,
   };
 }
 
@@ -63,10 +68,7 @@ export default async function ProjectDetailPage({
     {
       icon: Building,
       label: "규모",
-      value:
-        project.aboveGroundFloors || project.undergroundFloors
-          ? `지상 ${project.aboveGroundFloors ?? "-"}층 / 지하 ${project.undergroundFloors ?? "-"}층`
-          : null,
+      value: formatFloors(project),
     },
     {
       icon: Ruler,
@@ -102,17 +104,42 @@ export default async function ProjectDetailPage({
   // 공백만 있는 값도 없는 것으로 본다 (마스터 DB 대부분이 빈 값)
   const description = project.description?.trim() ?? "";
 
+  // 대표 실적이면 요약 칸과 "과제 → 구조 해법 → 결과"를 보인다. 빈 칸은 숨긴다
+  const featured = getFeaturedEntry(project.id);
+  const featuredFacts = featured
+    ? [
+        { label: "용도", value: project.usage.join(", ") || null },
+        { label: "구조형식", value: project.structureType.join(", ") || null },
+        { label: "규모", value: formatScale(project) },
+      ].filter((f): f is { label: string; value: string } => !!f.value)
+    : [];
+  const featuredSteps = featured
+    ? [
+        { label: "과제", labelEn: "Challenge", value: featured.challenge?.trim() },
+        { label: "구조 해법", labelEn: "Structural Solution", value: featured.solution?.trim() },
+        { label: "결과", labelEn: "Result", value: featured.result?.trim() },
+      ].filter((s): s is { label: string; labelEn: string; value: string } => !!s.value)
+    : [];
+
+  // 요약에 이미 나온 규모·구조형식은 기술 데이터에서 다시 보이지 않는다
+  const summaryHasScale = featuredFacts.some((f) => f.label === "규모");
+  const summaryHasStructure = featuredFacts.some((f) => f.label === "구조형식");
+  const techSpecs = summaryHasScale
+    ? specs.filter((s) => s.label !== "규모" && s.label !== "연면적")
+    : specs;
+  const showStructureBlock = project.structureType.length > 0 && !summaryHasStructure;
+
   return (
     <>
       {/* Hero */}
       <section className="relative min-h-[60vh] bg-navy flex items-end">
         {project.coverImage && (
           <>
-            <Image
+            <ProjectImage
               src={project.coverImage}
               alt={project.projectName}
-              fill
               className="object-cover"
+              sizes="100vw"
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/60 to-navy/30" />
@@ -147,7 +174,8 @@ export default async function ProjectDetailPage({
             </span>
           </nav>
 
-          {/* 태그 */}
+          {/* 태그 — 용도·진행단계가 모두 비면 빈 줄을 남기지 않는다 */}
+          {(project.usage.length > 0 || project.status) && (
           <div className="flex flex-wrap gap-2 mb-5">
             {project.usage.map((u) => (
               <span
@@ -163,6 +191,7 @@ export default async function ProjectDetailPage({
               </span>
             )}
           </div>
+          )}
 
           <h1 className="font-heading text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
             {project.projectName}
@@ -177,8 +206,58 @@ export default async function ProjectDetailPage({
         </div>
       </section>
 
+      {/* 대표 실적 요약 — 값이 하나도 없으면 영역 자체를 숨긴다 */}
+      {featured && (featuredFacts.length > 0 || featuredSteps.length > 0) && (
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 mb-10">
+              <span className="inline-flex items-center rounded-full bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
+                대표 실적
+              </span>
+              <div>
+                <h2 className="font-heading text-2xl font-extrabold tracking-tight text-navy">
+                  프로젝트 요약
+                </h2>
+                <p className="mt-0.5 text-xs font-medium tracking-wide text-slate/50">
+                  Project Summary
+                </p>
+              </div>
+            </div>
+
+            {featuredFacts.length > 0 && (
+              <dl className="grid gap-4 sm:grid-cols-3">
+                {featuredFacts.map((fact) => (
+                  <div key={fact.label} className="rounded-2xl bg-surface p-6">
+                    <dt className="text-xs font-medium text-slate">{fact.label}</dt>
+                    <dd className="mt-1 font-heading text-lg font-bold text-navy break-keep">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {featuredSteps.length > 0 && (
+              <ol className="mt-8 grid gap-4 lg:grid-cols-3">
+                {featuredSteps.map((step, i) => (
+                  <li key={step.label} className="relative rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                    <p className="text-xs font-semibold text-brand">
+                      {String(i + 1).padStart(2, "0")} · {step.labelEn}
+                    </p>
+                    <h3 className="mt-1 font-heading text-lg font-bold text-navy">{step.label}</h3>
+                    <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate">
+                      {step.value}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Technical Data */}
-      {specs.length > 0 && (
+      {(techSpecs.length > 0 || showStructureBlock) && (
         <section className="bg-surface py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 mb-10">
@@ -196,7 +275,7 @@ export default async function ProjectDetailPage({
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {specs.map((spec) => (
+              {techSpecs.map((spec) => (
                 <div
                   key={spec.label}
                   className="flex items-start gap-4 rounded-2xl bg-white p-6"
@@ -217,7 +296,7 @@ export default async function ProjectDetailPage({
             </div>
 
             {/* 구조형식 */}
-            {project.structureType.length > 0 && (
+            {showStructureBlock && (
               <div className="mt-8 rounded-2xl bg-white p-6">
                 <p className="text-xs font-medium text-slate mb-3">구조형식</p>
                 <div className="flex flex-wrap gap-2">
@@ -287,12 +366,16 @@ export default async function ProjectDetailPage({
                   key={i}
                   className="group relative overflow-hidden rounded-2xl bg-surface aspect-[4/3]"
                 >
-                  <Image
+                  <ProjectImage
                     src={src}
                     alt={`${project.projectName} 이미지 ${i + 1}`}
-                    fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    fallback={
+                      <div className="flex h-full items-center justify-center">
+                        <Building className="h-8 w-8 text-slate/30" />
+                      </div>
+                    }
                   />
                 </div>
               ))}
@@ -334,12 +417,16 @@ export default async function ProjectDetailPage({
                   <div className="group overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
                     {rp.coverImage ? (
                       <div className="relative h-40 w-full overflow-hidden bg-surface">
-                        <Image
+                        <ProjectImage
                           src={rp.coverImage}
                           alt={rp.projectName}
-                          fill
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
                           sizes="(max-width: 640px) 100vw, 25vw"
+                          fallback={
+                            <div className="flex h-full items-center justify-center">
+                              <Building className="h-8 w-8 text-slate/30" />
+                            </div>
+                          }
                         />
                       </div>
                     ) : (

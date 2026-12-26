@@ -1,11 +1,7 @@
-import { Building, Award, FileText, Users } from "lucide-react";
+import { Building, Award, Users } from "lucide-react";
 
+// 수행 프로젝트 누적 수는 근거 확인 전까지 싣지 않는다(회사 결정 2026-12-26 3A)
 const stats = [
-  {
-    icon: FileText,
-    value: "2,500+",
-    label: "수행 프로젝트",
-  },
   {
     icon: Users,
     value: "40+",
@@ -27,7 +23,7 @@ export function CompanyInfo() {
   return (
     <section className="bg-navy py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-3">
           {stats.map((stat) => (
             <div key={stat.label} className="text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.06]">
