@@ -19,10 +19,11 @@ const manrope = Manrope({
 
 // 한글 글꼴 — Inter·Manrope 에 한글 글리프가 없어 OS 기본 글꼴로 떨어지던 것을 고정한다.
 // 한글 조각은 unicode-range 로 필요한 것만 받으므로 미리 받기(preload)는 끈다.
+// 굵기를 따로 지정하면 굵기마다 한글 조각(약 120개)을 빌드 때 내려받아 파일이 4배가 되므로
+// 가변 글꼴(weight 미지정 = variable) 하나로 둔다.
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-kr",
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
   preload: false,
 });
 
