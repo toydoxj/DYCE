@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectById, getProjectImageBlockIds, getRelatedProjects } from "@/lib/notion";
-import { getFeaturedEntry, withPreviewPhoto } from "@/data/featured-projects";
+import { getFeaturedEntry } from "@/data/featured-projects";
 import { formatFloors, formatScale } from "@/lib/project-format";
 import { ProjectImage } from "@/components/projects/ProjectImage";
 import {
@@ -44,7 +44,7 @@ export default async function ProjectDetailPage({
 }: ProjectDetailPageProps) {
   const { id } = await params;
 
-  const [rawProject, imageBlockIds] = await Promise.all([
+  const [project, imageBlockIds] = await Promise.all([
     getProjectById(id),
     getProjectImageBlockIds(id),
   ]);
@@ -54,9 +54,7 @@ export default async function ProjectDetailPage({
     (blockId) => `/api/notion-image/block/${blockId}`,
   );
 
-  if (!rawProject) notFound();
-  // 미리보기 전용 사진(PREVIEW_LOCAL_PHOTOS=1)일 때만 대표 실적 사진을 바꾼다
-  const project = withPreviewPhoto(rawProject);
+  if (!project) notFound();
 
   const relatedProjects = await getRelatedProjects(id, project.usage);
 

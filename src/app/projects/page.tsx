@@ -3,7 +3,7 @@ import { PageHero } from "@/components/layout";
 import { ProjectListClient } from "@/components/projects";
 import { getProjects, getFilterOptions } from "@/lib/notion";
 import { filterProjects } from "@/lib/notion-cache";
-import { resolveFeaturedProjects } from "@/data/featured-projects";
+import { resolveFeaturedGroups } from "@/data/featured-projects";
 import { Project } from "@/types";
 
 export const revalidate = 3600; // ISR: 1시간마다 재검증
@@ -58,13 +58,13 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       coverage(allProjects, (p) => !!p.status) >= MIN_FILTER_COVERAGE,
   };
 
-  const featuredProjects = resolveFeaturedProjects(allProjects);
+  const featuredGroups = resolveFeaturedGroups(allProjects);
 
   return (
     <>
       <PageHero
         title="수행실적"
-        subtitle="2,500+ 프로젝트, 다양한 분야의 구조설계 및 안전진단 실적"
+        subtitle="다양한 분야의 구조설계 및 안전진단 실적"
       />
 
       <section className="py-20 sm:py-24">
@@ -73,7 +73,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
             projects={projects}
             filterOptions={filterOptions}
             visibleFilters={visibleFilters}
-            featuredProjects={featuredProjects}
+            featuredGroups={featuredGroups}
           />
         </div>
       </section>

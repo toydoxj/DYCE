@@ -8,7 +8,7 @@ import { ProjectGallery } from "./ProjectGallery";
 import { ProjectTable } from "./ProjectTable";
 import { ViewToggle } from "./ViewToggle";
 import { ProjectFilter, type VisibleFilters } from "./ProjectFilter";
-import { FeaturedProjects } from "./FeaturedProjects";
+import { FeaturedProjects, type FeaturedProjectGroup } from "./FeaturedProjects";
 
 const PAGE_SIZE = 24;
 
@@ -16,10 +16,10 @@ interface ProjectListClientProps {
   projects: Project[];
   filterOptions: FilterOptions;
   visibleFilters: VisibleFilters;
-  featuredProjects: Project[];
+  featuredGroups: FeaturedProjectGroup[];
 }
 
-export function ProjectListClient({ projects, filterOptions, visibleFilters, featuredProjects }: ProjectListClientProps) {
+export function ProjectListClient({ projects, filterOptions, visibleFilters, featuredGroups }: ProjectListClientProps) {
   const [view, setView] = useState<"gallery" | "table">("gallery");
   const [currentPage, setCurrentPage] = useState(1);
   const [isPending, startTransition] = useTransition();
@@ -85,7 +85,7 @@ export function ProjectListClient({ projects, filterOptions, visibleFilters, fea
 
   return (
     <div>
-      {showFeatured && <FeaturedProjects projects={featuredProjects} />}
+      {showFeatured && <FeaturedProjects groups={featuredGroups} />}
 
       <ProjectFilter
         filterOptions={filterOptions}
