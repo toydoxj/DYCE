@@ -49,7 +49,7 @@ export function CoreValues() {
         <div className="mt-16 grid gap-8 sm:grid-cols-3">
           {values.map((value, i) => (
             <FadeIn key={value.title} delay={Math.min(i + 1, 3) as 1 | 2 | 3}>
-              <div className="group rounded-2xl bg-white p-8 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
+              <div className="group rounded-2xl bg-white p-8 transition-all duration-300 ease-standard motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface transition-colors group-hover:bg-brand/10">
                   <value.icon className="h-6 w-6 text-navy transition-colors group-hover:text-brand" />
                 </div>

@@ -46,7 +46,7 @@ export function BusinessPreview() {
             return (
               <FadeIn key={area.id} delay={Math.min(i + 1, 3) as 1 | 2 | 3}>
                 <Link href={`/business#${area.id}`}>
-                  <div className="group relative overflow-hidden rounded-2xl bg-surface-low p-8 transition-all duration-300 hover:bg-white hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
+                  <div className="group relative overflow-hidden rounded-2xl bg-surface-low p-8 transition-all duration-300 ease-standard motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-white hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
                     <div className="flex items-start gap-5">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-navy text-white transition-colors duration-300 group-hover:bg-gradient-to-br group-hover:from-brand group-hover:to-brand-light">
                         {Icon && <Icon className="h-6 w-6" />}
@@ -65,7 +65,7 @@ export function BusinessPreview() {
                     </div>
                     <div className="mt-5 flex items-center gap-1 text-xs font-medium text-navy/50 transition-colors group-hover:text-brand">
                       자세히 보기
-                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="h-3 w-3 transition-transform ease-standard group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
                     </div>
                   </div>
                 </Link>

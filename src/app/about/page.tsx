@@ -142,7 +142,7 @@ export default function AboutPage() {
             {philosophy.map((item) => (
               <div
                 key={item.title}
-                className="group rounded-2xl bg-white p-7 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1"
+                className="group rounded-2xl bg-white p-7 transition-all duration-300 ease-standard motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface transition-colors group-hover:bg-brand/10">
                   <item.icon className="h-5 w-5 text-navy transition-colors group-hover:text-brand" />

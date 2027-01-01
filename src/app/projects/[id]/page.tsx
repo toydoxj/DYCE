@@ -369,7 +369,7 @@ export default async function ProjectDetailPage({
                   <ProjectImage
                     src={src}
                     alt={`${project.projectName} 이미지 ${i + 1}`}
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     fallback={
                       <div className="flex h-full items-center justify-center">
@@ -414,13 +414,13 @@ export default async function ProjectDetailPage({
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {relatedProjects.map((rp) => (
                 <Link key={rp.id} href={`/projects/${rp.id}`}>
-                  <div className="group overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
+                  <div className="group overflow-hidden rounded-2xl bg-white transition-all duration-300 ease-standard motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1">
                     {rp.coverImage ? (
                       <div className="relative h-40 w-full overflow-hidden bg-surface">
                         <ProjectImage
                           src={rp.coverImage}
                           alt={rp.projectName}
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="object-cover transition-transform duration-500 ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                           sizes="(max-width: 640px) 100vw, 25vw"
                           fallback={
                             <div className="flex h-full items-center justify-center">
