@@ -81,6 +81,24 @@ Notion 마스터 DB → (dy-task sync, 1시간) → mirror_master_projects
 
 **Header 특수 처리**: 홈(`/`)에서만 `fixed` + 투명 배경 → 스크롤 시 흰색 전환. 다른 페이지는 `sticky`
 
+## 화면 효과 기준 (2027-01-01)
+
+- 색·글꼴·배치는 그대로 둔다. 효과는 쓰임이 분명한 곳에만 넣는다.
+- 이미 있는 효과(`FadeIn`, 카드 hover, 사진 확대)를 먼저 쓴다. 같은 일을 하는 라이브러리를 더하지 않는다.
+- 효과를 새로 넣거나 고칠 때는 `prefers-reduced-motion` 처리를 함께 넣는다.
+- 라이브러리 추가와 화면 변경은 미리보기로 사용자 확인을 받은 뒤 배포한다.
+
+| 라이브러리 | 판단 | 쓰는 조건·이유 |
+|---|---|---|
+| Bézier Easing | 사용 | 설치 없이 CSS `cubic-bezier()`로 속도 곡선을 통일한다 |
+| Motion | 보류 | 수행실적 필터의 카드 재배치가 필요할 때만 검토한다 |
+| NumberFlow | 제외 | 첫 화면 숫자가 고정값이다 |
+| Animate UI | 제외 | 버튼에 전환 효과가 이미 있다 |
+| Magic UI, React Bits | 제외 | 움직이는 배경이 건물 사진보다 눈에 띈다 |
+| Liquid Glass React | 제외 | Safari·Firefox에서 굴절 효과가 보이지 않는다 |
+| dnd kit | 제외 | 방문자가 끌어서 옮길 대상이 없다 |
+| affectUI | 제외 | AI 작업 화면용이다 |
+
 ## 환경변수
 
 ```
