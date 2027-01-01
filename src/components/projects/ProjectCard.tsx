@@ -12,7 +12,7 @@ interface ProjectCardProps {
 }
 
 const CARD_BASE =
-  "group flex h-full flex-col overflow-hidden rounded-2xl border border-surface-high bg-white transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1";
+  "group flex h-full flex-col overflow-hidden rounded-2xl border border-surface-high bg-white transition-all duration-300 ease-standard motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1";
 
 // 카드 글 부분 (두 카드 공통) — 이름·진행단계·업무내용·규모(층수·연면적). 값이 없는 줄은 숨긴다
 // 규모 줄은 카드가 격자 높이만큼 늘어나도 카드 아래에 붙는다
@@ -82,7 +82,7 @@ function PhotoProjectCard({
             src={project.coverImage!}
             alt={project.projectName}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             onError={onImageError}
           />
